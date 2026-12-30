@@ -7,6 +7,8 @@ use windows_sys::Win32::System::Registry::*;
 
 /// Languages dictated in, also those whose model is not here now.
 static DICTATE: Mutex<Vec<String>> = Mutex::new(Vec::new());
+/// The one of them spoken now, or none: detect it.
+static FIXED: Mutex<Option<String>> = Mutex::new(None);
 /// Show the words while talking.
 pub static LIVE: AtomicBool = AtomicBool::new(true);
 pub static HISTORY: AtomicBool = AtomicBool::new(true);
@@ -17,6 +19,21 @@ pub static UI: AtomicUsize = AtomicUsize::new(0);
 pub fn dictated() -> Vec<String> {
     let on = DICTATE.lock().unwrap();
     models::available().into_iter().filter(|l| on.iter().any(|o| o == l)).map(String::from).collect()
+}
+
+pub fn fixed() -> Option<String> {
+    let f = FIXED.lock().unwrap().clone();
+    f.filter(|f| dictated().contains(f))
+}
+
+pub fn fix(lang: Option<String>) {
+    *FIXED.lock().unwrap() = lang;
+    save();
+}
+
+/// What the next dictation may be in.
+pub fn expected() -> Vec<String> {
+    fixed().map_or_else(dictated, |f| vec![f])
 }
 
 pub fn enable(lang: &str) {
@@ -56,6 +73,7 @@ pub fn load() {
         let Some((k, v)) = l.split_once('=') else { continue };
         match k {
             "dictate" => *DICTATE.lock().unwrap() = v.split(',').map(String::from).collect(),
+            "speaking" => *FIXED.lock().unwrap() = Some(v.to_string()).filter(|v| v != "auto"),
             "live" => LIVE.store(v != "0", SeqCst),
             "history" => HISTORY.store(v != "0", SeqCst),
             "interface" => UI.store(words::LANGS.iter().position(|l| l.0 == v).map_or(0, |i| i + 1), SeqCst),
@@ -71,7 +89,10 @@ pub fn save() {
         i => words::LANGS[i - 1].0,
     };
     let (live, history) = (LIVE.load(SeqCst) as u8, HISTORY.load(SeqCst) as u8);
-    let s = format!("dictate={}\nlive={live}\nhistory={history}\ninterface={ui}\n", DICTATE.lock().unwrap().join(","));
+    // apart: fixed() needs the list too
+    let speaking = fixed().unwrap_or("auto".into());
+    let dictate = DICTATE.lock().unwrap().join(",");
+    let s = format!("dictate={dictate}\nspeaking={speaking}\nlive={live}\nhistory={history}\ninterface={ui}\n");
     if let Err(e) = std::fs::write(dir().join("settings.txt"), s) {
         crate::log(&format!("settings: {e}"));
     }
@@ -103,5 +124,28 @@ pub fn set_autostart(on: bool) {
     };
     if r != 0 {
         crate::log(&format!("autostart: error {r}"));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fixed_language_is_saved() {
+        let m = &crate::packs::PACKS[0];
+        std::fs::create_dir_all(dir().join("models")).unwrap();
+        std::fs::write(m.path(), "").unwrap();
+        *DICTATE.lock().unwrap() = vec!["en".into(), "es".into()];
+        assert_eq!(expected(), ["en", "es"]);
+        fix(Some("es".into()));
+        *FIXED.lock().unwrap() = None;
+        load();
+        assert_eq!(expected(), ["es"]);
+        // no longer among the chosen: detects again
+        toggle("es");
+        assert_eq!((fixed(), expected()), (None, vec!["en".to_string()]));
+        std::fs::remove_file(m.path()).unwrap();
+        std::fs::remove_file(dir().join("settings.txt")).unwrap();
     }
 }

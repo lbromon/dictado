@@ -47,7 +47,7 @@ It is the left Ctrl. Punctuation, capital letters and paragraphs come by themsel
 <img src="assets/window.png" width="760" alt="The window: history on the left, settings on the right">
 </div>
 
-Click the tray icon, or open Dictado again, for the window: a searchable **history** of what you dictated, and a few **settings**. There you choose the languages you speak and download or delete voice models. The interface is in 12 languages.
+Click the tray icon, or open Dictado again, for the window: a searchable **history** of what you dictated, and a few **settings**. There you choose the languages you speak and download or delete voice models. Right-click the icon to fix the language you are speaking now, or leave it detecting. The interface is in 12 languages.
 
 ## What is TinyASR?
 

@@ -2,7 +2,7 @@
 use crate::engine::Preview;
 use crate::overlay::Overlay;
 use crate::words::{t, T};
-use crate::{gfx, panel, wide, LAST, LEVEL, PENDING, RECORDING};
+use crate::{gfx, models, panel, settings, wide, LAST, LEVEL, PENDING, RECORDING};
 use std::cell::RefCell;
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicPtr, AtomicU32, Ordering::SeqCst};
@@ -21,6 +21,8 @@ const WM_WRITTEN: u32 = WM_APP + 4;
 const ID_OPEN: usize = 1;
 const ID_COPY: usize = 2;
 const ID_QUIT: usize = 3;
+/// Detect; then one for each language.
+const ID_LANG: usize = 100;
 
 static WND: AtomicPtr<core::ffi::c_void> = AtomicPtr::new(null_mut());
 static TASKBAR: AtomicU32 = AtomicU32::new(0);
@@ -111,6 +113,17 @@ unsafe fn menu(h: HWND) {
     add(ID_OPEN, T::Open, 0);
     add(ID_COPY, T::CopyLast, if LAST.lock().unwrap().is_empty() { MF_GRAYED } else { 0 });
     AppendMenuW(m, MF_SEPARATOR, 0, null());
+    // the language spoken now: detected, or always the same
+    let (langs, fixed) = (settings::dictated(), settings::fixed());
+    if langs.len() > 1 {
+        add(ID_LANG, T::Detect, 0);
+        for (i, l) in langs.iter().enumerate() {
+            AppendMenuW(m, MF_STRING, ID_LANG + 1 + i, wide(models::name(l)).as_ptr());
+        }
+        let on = fixed.and_then(|f| langs.iter().position(|l| *l == f)).map_or(0, |i| i + 1);
+        CheckMenuRadioItem(m, ID_LANG as u32, (ID_LANG + langs.len()) as u32, (ID_LANG + on) as u32, MF_BYCOMMAND);
+        AppendMenuW(m, MF_SEPARATOR, 0, null());
+    }
     add(ID_QUIT, T::Quit, 0);
     SetMenuDefaultItem(m, ID_OPEN as u32, 0);
     let mut p: POINT = std::mem::zeroed();
@@ -120,6 +133,7 @@ unsafe fn menu(h: HWND) {
     DestroyMenu(m);
     match id {
         ID_OPEN => panel::open(),
+        i if i >= ID_LANG => settings::fix((i > ID_LANG).then(|| langs[i - ID_LANG - 1].clone())),
         ID_COPY => crate::paste::copy(&LAST.lock().unwrap()),
         ID_QUIT => {
             DestroyWindow(h);

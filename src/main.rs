@@ -207,7 +207,7 @@ fn transcribe(from: Receiver<Sound>, to: Sender<(String, String)>) {
 
 /// From Begin to its end. True: a reload was asked for meanwhile.
 fn dictation(e: &Engine, from: &Receiver<Sound>, to: &Sender<(String, String)>) -> bool {
-    let mut job = e.job(settings::dictated());
+    let mut job = e.job(settings::expected());
     ui::text(Default::default());
     let (mut secs, mut reload) = (0.0, false);
     for s in from {
@@ -276,7 +276,7 @@ fn bench(files: &[String]) {
     e.prepare(&settings::dictated()).unwrap();
     for f in files {
         let x = wav(f);
-        let mut j = e.job(settings::dictated());
+        let mut j = e.job(settings::expected());
         let t = Instant::now();
         x.chunks(RATE / 50).for_each(|c| {
             j.push(c).unwrap();
