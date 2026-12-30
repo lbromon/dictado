@@ -1,0 +1,13 @@
+Dictado
+Copyright 2026 the Dictado authors
+Licensed under the Apache License 2.0 (see LICENSE).
+
+This product includes:
+
+- TinyASR, the speech recognition library and its models, by Telegram. Apache License 2.0.
+  https://github.com/dkaraush/tinyasr - https://huggingface.co/TelegramMessenger/TinyASR
+  The source in vendor/tinyasr is unmodified. The models were trained primarily on YODAS v3 (ESPnet, CC BY 3.0).
+- Silero VAD, voice activity detection. MIT License. Copyright (c) 2020-present Silero Team.
+  https://github.com/snakers4/silero-vad
+- miniz_oxide. MIT, Zlib or Apache License 2.0. https://github.com/Frommi/miniz_oxide
+- windows-sys. MIT or Apache License 2.0. https://github.com/microsoft/windows-rs
