@@ -92,7 +92,7 @@ impl Overlay {
                 scroll: 0.0,
                 level: 0.0,
                 bars: [0.0; BARS],
-                colour: RED,
+                colour: BLUE,
             })
         }
     }
@@ -160,8 +160,8 @@ impl Overlay {
         };
         let working = self.look == Show::Working;
         let c = match self.look {
-            Show::Listening { hands_free: true } => BLUE,
-            Show::Listening { .. } => RED,
+            Show::Listening { hands_free: true } => WHITE,
+            Show::Listening { .. } => BLUE,
             _ => AMBER,
         };
         for (v, to) in self.colour.iter_mut().zip(c) {

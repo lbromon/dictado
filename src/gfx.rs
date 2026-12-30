@@ -8,7 +8,7 @@ use windows_sys::Win32::Graphics::GdiPlus::*;
 const PARGB: i32 = 0xE200B;
 pub type Rgb = [f32; 3];
 pub const RED: Rgb = [255.0, 90.0, 95.0];
-pub const BLUE: Rgb = [90.0, 169.0, 255.0];
+pub const BLUE: Rgb = [42.0, 171.0, 238.0];
 pub const AMBER: Rgb = [255.0, 196.0, 90.0];
 pub const WHITE: Rgb = [240.0, 240.0, 245.0];
 pub const DARK: Rgb = [24.0, 24.0, 29.0];

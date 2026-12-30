@@ -8,29 +8,26 @@ fn inside(x: f32, y: f32, cx: f32, cy: f32, w: f32, h: f32, r: f32) -> f32 {
 
 /// BGRA rows from the top.
 pub fn draw(n: usize) -> Vec<u8> {
-    const CORAL: [f32; 3] = [255.0, 90.0, 95.0];
-    const BLUE: [f32; 3] = [90.0, 169.0, 255.0];
-    const WHITE: [f32; 3] = [255.0; 3];
-    // x, y, width, height, colour
-    // x, y, width, height, colour: edges on whole pixels at 16 x 16, to stay sharp there
+    const BLUE: [f32; 3] = [42.0, 171.0, 238.0];
+    // x, y, width, height, all white: edges on whole pixels at 16 x 16, to stay sharp there
     let shapes = [
-        (2.5, 8.0, 1.0, 4.0, CORAL),
-        (5.0, 8.0, 2.0, 8.0, CORAL),
-        (11.0, 8.0, 2.0, 8.0, BLUE),
-        (13.5, 8.0, 1.0, 4.0, BLUE),
-        (8.0, 8.0, 2.0, 11.0, WHITE),
-        (8.0, 2.5, 4.0, 1.0, WHITE),
-        (8.0, 13.5, 4.0, 1.0, WHITE),
+        (2.5, 8.0, 1.0, 4.0),
+        (5.0, 8.0, 2.0, 8.0),
+        (11.0, 8.0, 2.0, 8.0),
+        (13.5, 8.0, 1.0, 4.0),
+        (8.0, 8.0, 2.0, 11.0),
+        (8.0, 2.5, 4.0, 1.0),
+        (8.0, 13.5, 4.0, 1.0),
     ];
     let px = n as f32 / 16.0;
     let mut out = Vec::with_capacity(n * n * 4);
     for i in 0..n * n {
         let (x, y) = (((i % n) as f32 + 0.5) / px, ((i / n) as f32 + 0.5) / px);
         let cover = |d: f32| (d * px + 0.5).clamp(0.0, 1.0);
-        let mut c = [26.0, 26.0, 32.0];
-        for (cx, cy, w, h, colour) in shapes {
+        let mut c = BLUE;
+        for (cx, cy, w, h) in shapes {
             let a = cover(inside(x, y, cx, cy, w, h, 0.5));
-            c = std::array::from_fn(|j| c[j] + (colour[j] - c[j]) * a);
+            c = std::array::from_fn(|j| c[j] + (255.0 - c[j]) * a);
         }
         let a = cover(inside(x, y, 8.0, 8.0, 16.0, 16.0, 3.8));
         out.extend([c[2] as u8, c[1] as u8, c[0] as u8, (a * 255.0) as u8]);
