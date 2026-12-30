@@ -1,0 +1,24 @@
+# A tag such as v1.0.0 is tested, built and published here, from the source anyone can read.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: cargo test --release
+      - name: Build
+        shell: powershell
+        run: .\package.ps1 -Zip
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "SHA-256 of the ZIP: \`$(sha256sum dist/Dictado-windows-x64.zip | cut -d' ' -f1)\`" > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/Dictado-windows-x64.zip --title "Dictado ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes

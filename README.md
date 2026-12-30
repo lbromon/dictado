@@ -29,7 +29,7 @@ Tiny offline dictation for Windows, powered by Telegram's [TinyASR](https://gith
 It needs 64-bit Windows 10 or 11 and a microphone. It does not need administrator rights.
 
 > [!NOTE]
-> The program is not code-signed, so Windows may show a "Windows protected your PC" notice the first time. If you would rather not trust a stranger's build, which is reasonable, [build it yourself](#build-it-yourself): it takes two commands.
+> The ZIP is built [by GitHub from this source](.github/workflows/release.yml). It is not code-signed, so Windows may show a "Windows protected your PC" notice the first time. You can also [build it yourself](#build-it-yourself).
 
 To uninstall, turn off **Start with Windows**, quit Dictado from its tray icon and delete the folder. Your history and settings are in there too.
 
